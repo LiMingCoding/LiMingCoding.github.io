@@ -1,0 +1,11 @@
+{{- $headers := findRE "<h[1-6].*?>(.|\n])+?</h[1-6]>" .Content -}}
+{{- if ge (len $headers) 1 -}}
+<details class="toc" open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">{{- i18n "toc" | default "目录" -}}</span>
+    </summary>
+    <div class="inner">
+        {{- .TableOfContents -}}
+    </div>
+</details>
+{{- end -}}

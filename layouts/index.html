@@ -1,0 +1,149 @@
+{{- define "main" -}}
+{{- $mainSections := site.Params.mainSections | default (slice "posts") -}}
+{{- $allPosts := where site.RegularPages "Type" "in" $mainSections -}}
+{{- $allPosts = where $allPosts "Params.hiddenInHomeList" "!=" true -}}
+{{- $featured := first 3 $allPosts -}}
+{{- $profile := site.Params.profileMode -}}
+{{- $title := $profile.title | default site.Title -}}
+{{- $subtitle := $profile.subtitle | default site.Params.description -}}
+
+<div class="tech-home">
+    <div class="hh-hero" aria-hidden="true">
+        <span class="hh-orb hh-orb-a"></span>
+        <span class="hh-orb hh-orb-b"></span>
+        <span class="hh-orb hh-orb-c"></span>
+        <span class="hh-grid"></span>
+        <span class="hh-scan"></span>
+    </div>
+
+    <section class="tech-hero" aria-labelledby="tech-hero-title">
+        <div class="tech-console">
+            <div class="tech-console-bar">
+                <span class="tech-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="tech-console-path">~/liming-notes</span>
+                <span class="tech-status"><i class="tech-led" aria-hidden="true"></i>SYS.ONLINE</span>
+            </div>
+            <div class="tech-console-body">
+                <div class="tech-hero-main">
+                    <p class="tech-eyebrow">// PERSONAL ENGINEERING LOG</p>
+                    <h1 id="tech-hero-title" class="hh-title" aria-label="{{ $title }}">
+                        {{- range $i, $ch := (split $title "") -}}
+                        <span class="hh-char" style="--i:{{ add $i 1 }}">{{ $ch }}</span>
+                        {{- end -}}
+                    </h1>
+                    <p class="tech-hero-desc">{{ $subtitle }}</p>
+                    <div class="tech-hero-actions">
+                        <a class="tech-btn tech-btn-primary" href="/archives/">浏览归档 <span class="hh-arrow">→</span></a>
+                        <a class="tech-btn" href="/about/">关于我</a>
+                        <a class="tech-btn" href="https://github.com/LiMingCoding" target="_blank" rel="noopener me">GitHub <span aria-hidden="true">↗</span></a>
+                    </div>
+                </div>
+                <aside class="tech-hero-side" aria-label="站点概览">
+                    <div class="tech-avatar-wrap">
+                        <img class="tech-avatar" src="{{ ($profile.imageUrl | default "/img/avatar.svg") | absURL }}" alt="LiMingCoding 头像" width="96" height="96">
+                        <span class="tech-avatar-ring" aria-hidden="true"></span>
+                    </div>
+                    <dl class="tech-stats">
+                        <div><dt>POSTS</dt><dd>{{ len $allPosts }}</dd></div>
+                        <div><dt>CATEGORIES</dt><dd>{{ len site.Taxonomies.categories }}</dd></div>
+                        <div><dt>TAGS</dt><dd>{{ len site.Taxonomies.tags }}</dd></div>
+                        <div><dt>UPDATED</dt><dd>{{ with index $allPosts 0 }}{{ .Date.Format "01.02" }}{{ else }}--{{ end }}</dd></div>
+                    </dl>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    {{- with $featured }}
+    <section class="hh-featured" aria-labelledby="hh-featured-title">
+        <div class="hh-featured-head">
+            <h2 id="hh-featured-title"><span class="hh-h2-deco" aria-hidden="true"></span>精选文章</h2>
+            <a class="hh-all-link" href="/archives/">全部文章 <span class="hh-arrow">→</span></a>
+        </div>
+        <div class="hh-cards">
+            {{- range $i, $page := . }}
+            {{- $cat := "" }}
+            {{- with $page.Params.categories }}{{ $cat = index . 0 }}{{ else }}{{ with $page.Params.tags }}{{ $cat = index . 0 }}{{ end }}{{ end }}
+            {{- $sum := $page.Description | default ($page.Summary | plainify) | plainify | strings.Truncate 88 "…" }}
+            <article class="hh-card-art">
+                <a class="hh-card" href="{{ $page.RelPermalink }}" style="--i:{{ add $i 1 }}">
+                    <div class="hh-card-meta">
+                        <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time>
+                        {{- if $cat }}<span class="hh-chip">{{ $cat }}</span>{{ end }}
+                    </div>
+                    <h3 class="hh-card-title">{{ $page.Title }}</h3>
+                    <p class="hh-card-summary">{{ $sum }}</p>
+                    <span class="hh-card-foot">
+                        <span class="hh-stat">{{ $page.ReadingTime }} 分钟</span>
+                        <span class="hh-stat">{{ $page.WordCount }} 字</span>
+                        <span class="hh-readmore">阅读 <span class="hh-arrow">→</span></span>
+                    </span>
+                </a>
+            </article>
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+
+    <section class="tech-posts" aria-labelledby="tech-posts-title">
+        <div class="tech-section-head">
+            <h2 id="tech-posts-title"><span class="tech-h2-deco" aria-hidden="true"></span>全部文章</h2>
+            <div class="tech-section-meta">
+                <span class="tech-count">{{ len $allPosts }} ENTRIES</span>
+                <a href="/archives/" class="hh-all-link">归档与搜索 <span class="hh-arrow">→</span></a>
+            </div>
+        </div>
+
+        <div class="tech-filter" role="search" aria-label="筛选文章">
+            <div class="tech-filter-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input id="tech-filter-input" type="search" placeholder="筛选标题、摘要或标签…" autocomplete="off" aria-label="筛选文章">
+                <kbd class="tech-kbd" aria-hidden="true">Ctrl K</kbd>
+            </div>
+            <div class="tech-filter-chips" role="group" aria-label="按分类筛选">
+                <button type="button" class="tech-chip is-active" data-filter-cat="" aria-pressed="true">全部</button>
+                {{- range site.Taxonomies.categories.ByCount }}
+                <button type="button" class="tech-chip" data-filter-cat="{{ .Name }}" aria-pressed="false">{{ .Page.LinkTitle | default .Name }} <span>{{ .Count }}</span></button>
+                {{- end }}
+            </div>
+            <div class="tech-filter-meta">
+                <span id="tech-filter-count" aria-live="polite">{{ len $allPosts }} 篇文章</span>
+                <button type="button" id="tech-filter-reset" hidden>清除筛选</button>
+            </div>
+        </div>
+
+        <p class="tech-filter-empty" id="tech-filter-empty" hidden>没有匹配的文章，试试其他关键词或分类。</p>
+
+        <div class="tech-post-grid">
+            {{- range $i, $page := $allPosts }}
+            {{- $cat := "" }}
+            {{- with $page.Params.categories }}{{ $cat = index . 0 }}{{ else }}{{ with $page.Params.tags }}{{ $cat = index . 0 }}{{ end }}{{ end }}
+            {{- $tagStr := delimit $page.Params.tags " " }}
+            {{- $sum := $page.Description | default ($page.Summary | plainify) | plainify | strings.Truncate 110 "…" }}
+            <article class="tech-post" style="--i:{{ mod $i 8 }}"
+                data-title="{{ $page.Title | plainify }}"
+                data-summary="{{ $sum }}"
+                data-category="{{ $cat }}"
+                data-tags="{{ $tagStr }}"
+                data-date="{{ $page.Date.Format "2006-01-02" }}">
+                <a class="tech-post-link" href="{{ $page.RelPermalink }}" aria-label="{{ $page.Title | plainify }}">
+                    <div class="tech-post-top">
+                        <span class="tech-post-index">{{ printf "%02d" (add $i 1) }}</span>
+                        <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "2006-01-02" }}</time>
+                        {{- if $cat }}<span class="hh-chip">{{ $cat }}</span>{{ end }}
+                    </div>
+                    <h3 class="tech-post-title">{{ $page.Title }}</h3>
+                    <p class="tech-post-summary">{{ $sum }}</p>
+                    <div class="tech-post-foot">
+                        <span class="tech-post-read">{{ $page.ReadingTime }} MIN · {{ $page.WordCount }} 字</span>
+                        <span class="tech-post-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+            </article>
+            {{- end }}
+        </div>
+    </section>
+</div>
+{{- end -}}

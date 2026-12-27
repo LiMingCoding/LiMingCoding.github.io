@@ -15,9 +15,9 @@ defaultContentLanguageInSubdir: false
 # 把这段注释换回多语言配置 + 重建 content/en/ 即可。
 languages:
   zh-cn:
-    languageName: 简体中文
+    label: 简体中文
     weight: 1
-    languageCode: zh-CN
+    locale: zh-CN
     title: "LiMing笔记"
     params:
       description: "技术学习笔记 · 实战 · 调优"
@@ -59,6 +59,7 @@ params:
     favicon32x32: /favicon.svg
     apple_touch_icon: /favicon.svg
     safari_pinned_tab: /favicon.svg
+    theme_color: "#070c18"
   ShowCodeCopyButtons: true
   ShowRssButtonInSiteCanal: true
   ShowAllCardsInArchive: false

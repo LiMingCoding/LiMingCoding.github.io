@@ -1,3 +1,4 @@
+<script defer src="/js/tech-ui.js"></script>
 {{- if and .IsPage (eq .Kind "page") (not (eq .Layout "archives")) -}}
 {{- $mermaidEnabled := or (.Params.mermaid) (.Site.Params.mermaid) -}}
 {{- if $mermaidEnabled -}}
