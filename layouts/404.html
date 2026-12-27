@@ -1,0 +1,31 @@
+{{- define "main" -}}
+{{- $recent := first 3 (where site.RegularPages "Type" "in" site.Params.mainSections) -}}
+<div class="tech-home tech-404">
+    <div class="hh-hero" aria-hidden="true">
+        <span class="hh-orb hh-orb-a"></span>
+        <span class="hh-orb hh-orb-b"></span>
+        <span class="hh-grid"></span>
+    </div>
+    <section class="tech-404-card">
+        <p class="tech-eyebrow">// ERROR 404 · ROUTE NOT FOUND</p>
+        <div class="tech-404-code" aria-label="404">404</div>
+        <h1>这个页面走丢了</h1>
+        <p>链接可能已失效，或者文章换了地址。试试搜索，或从下面重新出发。</p>
+        <div class="tech-hero-actions">
+            <a class="tech-btn tech-btn-primary" href="/archives/">搜索与归档 <span class="hh-arrow">→</span></a>
+            <a class="tech-btn" href="{{ "" | absLangURL }}">返回首页</a>
+            <a class="tech-btn" href="/about/">关于我</a>
+        </div>
+        {{- with $recent }}
+        <div class="tech-404-recent">
+            <h2>// 最近的文章</h2>
+            <ul>
+                {{- range . }}
+                <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><time>{{ .Date.Format "2006-01-02" }}</time></li>
+                {{- end }}
+            </ul>
+        </div>
+        {{- end }}
+    </section>
+</div>
+{{- end -}}

@@ -59,7 +59,7 @@ params:
     favicon32x32: /favicon.svg
     apple_touch_icon: /favicon.svg
     safari_pinned_tab: /favicon.svg
-    theme_color: "#070c18"
+    theme_color: "#0b0e13"
   ShowCodeCopyButtons: true
   ShowRssButtonInSiteCanal: true
   ShowAllCardsInArchive: false

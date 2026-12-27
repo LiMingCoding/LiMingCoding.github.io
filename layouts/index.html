@@ -121,12 +121,15 @@
             {{- $cat := "" }}
             {{- with $page.Params.categories }}{{ $cat = index . 0 }}{{ else }}{{ with $page.Params.tags }}{{ $cat = index . 0 }}{{ end }}{{ end }}
             {{- $tagStr := delimit $page.Params.tags " " }}
+            {{- $series := index ($page.GetTerms "series") 0 }}
+            {{- $seriesName := $series.LinkTitle | default "" }}
             {{- $sum := $page.Description | default ($page.Summary | plainify) | plainify | strings.Truncate 110 "…" }}
             <article class="tech-post" style="--i:{{ mod $i 8 }}"
                 data-title="{{ $page.Title | plainify }}"
                 data-summary="{{ $sum }}"
                 data-category="{{ $cat }}"
                 data-tags="{{ $tagStr }}"
+                data-series="{{ $seriesName }}"
                 data-date="{{ $page.Date.Format "2006-01-02" }}">
                 <a class="tech-post-link" href="{{ $page.RelPermalink }}" aria-label="{{ $page.Title | plainify }}">
                     <div class="tech-post-top">
@@ -137,6 +140,9 @@
                     <h3 class="tech-post-title">{{ $page.Title }}</h3>
                     <p class="tech-post-summary">{{ $sum }}</p>
                     <div class="tech-post-foot">
+                        {{- with $series }}
+                        <a class="tech-series-badge" href="{{ .RelPermalink }}" title="系列：{{ .LinkTitle }}">◈ {{ index (split .LinkTitle "(") 0 | strings.TrimSpace }}</a>
+                        {{- end }}
                         <span class="tech-post-read">{{ $page.ReadingTime }} MIN · {{ $page.WordCount }} 字</span>
                         <span class="tech-post-arrow" aria-hidden="true">→</span>
                     </div>

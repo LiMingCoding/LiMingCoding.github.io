@@ -20,8 +20,7 @@
     }).filter(function (item) {
         if (!item.el) return false;
         if (getComputedStyle(item.el).display === 'none') {
-            var li = item.link.closest('li');
-            if (li) li.hidden = true;
+            item.link.remove(); /* keep nested <ul> intact in PaperMod's TOC tree */
             return false;
         }
         return true;
@@ -95,7 +94,8 @@
                     card.dataset.title || '',
                     card.dataset.summary || '',
                     card.dataset.category || '',
-                    card.dataset.tags || ''
+                    card.dataset.tags || '',
+                    card.dataset.series || ''
                 ].join(' ').toLowerCase();
                 var match = (!activeCat || (card.dataset.category || '').toLowerCase() === activeCat.toLowerCase()) &&
                     (!q || hay.indexOf(q) !== -1);
@@ -168,6 +168,118 @@
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
     });
+
+    /* ---------- reading tools: font size & wide mode ---------- */
+    var postHeader = document.querySelector('.post-header');
+    var readSizes = [15, 16, 17, 18, 19, 20];
+    var sizeIdx = parseInt(localStorage.getItem('tech-read-size-idx'), 10);
+    if (isNaN(sizeIdx) || sizeIdx < 0 || sizeIdx >= readSizes.length) sizeIdx = 1;
+
+    if (postHeader) {
+        var root = document.documentElement;
+        var wideOn = localStorage.getItem('tech-wide-read') === '1';
+
+        function applyReadPrefs() {
+            root.style.setProperty('--tech-read-size', readSizes[sizeIdx] + 'px');
+            document.body.classList.toggle('tech-wide-read', wideOn);
+            var tools = postHeader.querySelector('.tech-read-tools');
+            if (tools) {
+                tools.querySelector('[data-read="smaller"]').disabled = sizeIdx === 0;
+                tools.querySelector('[data-read="larger"]').disabled = sizeIdx === readSizes.length - 1;
+                tools.querySelector('[data-read="wide"]').setAttribute('aria-pressed', wideOn ? 'true' : 'false');
+                tools.querySelector('[data-read="wide"]').classList.toggle('is-active', wideOn);
+            }
+        }
+
+        var tools = document.createElement('div');
+        tools.className = 'tech-read-tools';
+        tools.setAttribute('role', 'group');
+        tools.setAttribute('aria-label', '阅读设置');
+        [['smaller', 'A-', '缩小字号'], ['larger', 'A+', '放大字号'], ['wide', '宽屏', '宽屏阅读']].forEach(function (spec) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.read = spec[0];
+            b.title = spec[2];
+            b.setAttribute('aria-label', spec[2]);
+            b.textContent = spec[1];
+            if (spec[0] === 'wide') b.setAttribute('aria-pressed', 'false');
+            tools.appendChild(b);
+        });
+        postHeader.appendChild(tools);
+
+        tools.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-read]');
+            if (!btn) return;
+            var action = btn.dataset.read;
+            if (action === 'smaller' && sizeIdx > 0) sizeIdx--;
+            else if (action === 'larger' && sizeIdx < readSizes.length - 1) sizeIdx++;
+            else if (action === 'wide') wideOn = !wideOn;
+            else return;
+            localStorage.setItem('tech-read-size-idx', String(sizeIdx));
+            localStorage.setItem('tech-wide-read', wideOn ? '1' : '0');
+            applyReadPrefs();
+        });
+
+        applyReadPrefs();
+    }
+
+    /* ---------- collapsible long code blocks ---------- */
+    document.querySelectorAll('.highlight').forEach(function (box) {
+        var code = box.querySelector('code');
+        if (!code || box.dataset.collapseReady) return;
+        box.dataset.collapseReady = '1';
+        var lineCount = box.querySelectorAll('.lnt').length || code.textContent.split('\n').length;
+        if (lineCount <= 20) return;
+        box.classList.add('tech-code-collapsed');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tech-code-expand';
+        btn.textContent = '展开全部 (' + lineCount + ' 行) ▾';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function () {
+            var expanded = box.classList.toggle('is-expanded');
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            btn.textContent = expanded ? '收起代码 ▴' : '展开全部 (' + lineCount + ' 行) ▾';
+        });
+        box.appendChild(btn);
+    });
+
+    /* ---------- lazy-load raw HTML images ---------- */
+    document.querySelectorAll('.post-content img:not([loading])').forEach(function (img) {
+        img.setAttribute('loading', 'lazy');
+        img.setAttribute('decoding', 'async');
+    });
+
+    /* ---------- sidebar copy-link + toast ---------- */
+    var copyBtn = document.querySelector('[data-copy-link]');
+    if (copyBtn) {
+        var toast = document.createElement('div');
+        toast.className = 'tech-toast';
+        toast.setAttribute('role', 'status');
+        document.body.appendChild(toast);
+        var toastTimer;
+
+        copyBtn.addEventListener('click', function () {
+            var done = function () {
+                toast.textContent = '已复制本文链接 ✓';
+                toast.classList.add('is-visible');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove('is-visible');
+                }, 2200);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(window.location.href).then(done);
+            } else {
+                var tmp = document.createElement('textarea');
+                tmp.value = window.location.href;
+                document.body.appendChild(tmp);
+                tmp.select();
+                try { document.execCommand('copy'); done(); } catch (e) {}
+                document.body.removeChild(tmp);
+            }
+        });
+    }
 
     /* ---------- Ctrl+K / Cmd+K quick search ---------- */
     document.addEventListener('keydown', function (e) {
