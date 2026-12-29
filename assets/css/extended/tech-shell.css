@@ -1337,6 +1337,8 @@ a:hover {
     .post-single {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 260px;
+        /* 1fr 吸收跨行 sticky 目录的视口高度，避免撑高首行把正文推下去 */
+        grid-template-rows: auto 1fr;
         column-gap: 2.5rem;
         align-items: start;
     }
@@ -1344,6 +1346,10 @@ a:hover {
     .post-single > *:not(.toc) {
         grid-column: 1;
         min-width: 0;
+    }
+
+    .post-single > .post-header {
+        margin-bottom: 0;
     }
 
     .post-single > .toc {
