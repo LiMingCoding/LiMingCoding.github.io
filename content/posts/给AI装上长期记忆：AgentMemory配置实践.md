@@ -152,6 +152,41 @@ AgentMemory 提供现成的 MCP 桥，任何支持 MCP 的客户端都能一行�
 1. **工具层**：`tools/list` 返回 54 个工具；`memory_recall` 按语义命中历史记忆条目；`memory_lesson_save` 成功落库，返回 `lsn_...` 形式的 lesson ID。
 2. **自动层**：规则注入的会话里，代理在任务完成后自主调用 `memory_save`，无需任何手动操作；服务端随后在后台自动压缩、提炼，把观察消化成跨会话可检索的长时记忆。
 
+## 7. 记忆落盘：我这条「长期记忆」最终存在哪
+
+配置完毕之后，记忆不是抽象地「存在服务里」，而是落到实打实的磁盘文件上。以这台 Linux 机器为例，整套数据集中在两层目录里：
+
+| 内容 | 路径 |
+|---|---|
+| 配置（`.env`）与密钥 | `~/.agentmemory/.env`、`~/.agentmemory/secret` |
+| 快照 / 备份 | `~/.agentmemory/snapshots/`、`~/.agentmemory/backups/` |
+| 实例配置（compose） | `~/.local/share/agentmemory/compose/config/` |
+| **记忆主存** | `~/.local/share/agentmemory/state_store.db/` |
+
+主存不是单个数据库文件，而是 iii 引擎的 **file-backed KV 目录**——每个 `.bin` 是一个键，文件名做了 URL 编码（`%3A` 即 `:`）。解码后一眼能看出各层对应关系：
+
+| 层 | 文件名（解码后） | 说明 |
+|---|---|---|
+| 观察 | `mem:obs:<id>.bin` | 原始捕获的事实 |
+| 长时记忆 | `mem:memories.bin` | AUTO_COMPRESS 压缩后的跨会话条目 |
+| 教训 | `mem:lessons.bin` | REFLECT 提炼的规则式短句 |
+| 会话 / 摘要 | `mem:sessions.bin`、`mem:summaries.bin` | 会话归组与归纳 |
+| 槽位 | `mem:slots.bin` | 同类话题追加，避免重复条目 |
+| 捕获事件 | `mem:capture:events:*.bin` | hooks 级原始事件流水 |
+| 检索索引 | `mem:index:bm25:vec:*.bin` | BM25 + 向量混合索引 |
+
+一个很实在的便利：**`memories.bin` / `lessons.bin` 里是明文 JSON，没有加密**。想绕过 Viewer 直接看内容，`strings` 一把梭：
+
+```bash
+cd ~/.local/share/agentmemory/state_store.db
+strings mem%3Amemories.bin | head
+# 输出即为每条记忆的 JSON：id、content、concepts、files、createdAt ...
+```
+
+运行时的另一面是进程编排：服务由 `iii` 的 compose 拉起（`iii:c:agentmemory-3111`），HTTP worker 监听 3111、Viewer 监听 3113，另有一个 49134 的引擎管理端口。记忆始终保持「运行时在内核、持久化在 KV」的关系，**磁盘文件是唯一持久真相**——备份目录和快照就是围绕这一层做的冗余。
+
+> 说明：以上是 Linux 本机的实际布局（XDG 数据目录）。macOS 对应 `~/Library/Application Support/`，Windows 对应 `%LOCALAPPDATA%`，KV 分层与文件名完全一致，换平台无痛迁移。
+
 ## 总结：一套可以长期依赖的「记忆基础设施」
 
 这次落地的本质，是把记忆从「云端聊天记录」搬成了「本地、结构化、可检索、自动消化」的第一方数据：
